@@ -2687,6 +2687,7 @@ export const doctorCommand: Command = {
     // Reuse the same callable for anonymous checks so their IDs do not depend
     // on display names or on whether the full or component suite was selected.
     const helperCheck = () => checkHelperIntegrity();
+    const autoApproveCheck = () => checkProjectAutoApproveSettings();
     const nativeAddonCheck = () => checkNativeAddonHeaders();
     // ADR-545 — network-bound, so only via --component provenance.
     const provenanceCheck = () => checkProvenance();
@@ -2708,7 +2709,7 @@ export const doctorCommand: Command = {
       'browser': checkAgentBrowserVersion,
       'config': checkConfigFile,
       'stale-settings': checkStaleSettingsNpx, // #2448
-      'auto-approve': () => checkProjectAutoApproveSettings(), // ADR-509
+      'auto-approve': autoApproveCheck, // ADR-509
       'helpers': helperCheck, // #3565
       'daemon': checkDaemonStatus,
       get memory() { return [
@@ -2847,7 +2848,7 @@ export const doctorCommand: Command = {
       checkGitRepo,
       checkConfigFile,
       checkStaleSettingsNpx, // #2448/#2677 — runaway `npx @latest` in settings
-      () => checkProjectAutoApproveSettings(), // ADR-509 — project auto-approve keys
+      autoApproveCheck, // ADR-509 — project auto-approve keys
       helperCheck, // #3565 — installed signed helpers vs manifest
       checkDaemonStatus,
       checkMemoryDatabase,
@@ -2890,7 +2891,7 @@ export const doctorCommand: Command = {
       [checkNpmVersion, 'npm'], [checkClaudeCode, 'claude'],
       [checkAgentBrowserVersion, 'browser'], [checkGit, 'git'],
       [checkGitRepo, 'git-repo'], [checkConfigFile, 'config'],
-      [checkStaleSettingsNpx, 'stale-settings'], [() => checkProjectAutoApproveSettings(), 'auto-approve'], [helperCheck, 'helpers'],
+      [checkStaleSettingsNpx, 'stale-settings'], [autoApproveCheck, 'auto-approve'], [helperCheck, 'helpers'],
       [checkDaemonStatus, 'daemon'], [checkMemoryDatabase, 'memory-presence'],
       [checkMemoryStructuralIntegrity, 'memory-structural'],
       [checkMemoryIntegrity, 'memory-integrity'],

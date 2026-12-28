@@ -3,6 +3,7 @@ import { doctorCommand } from '../src/commands/doctor.js';
 import { CommandParser } from '../src/parser.js';
 import { output } from '../src/output.js';
 import * as nativeAddon from '../src/commands/doctor-native-addon.js';
+import * as projectAutoApprove from '../src/commands/doctor-auto-approve.js';
 
 describe('doctor --json (#3416)', () => {
   let stdout: string;
@@ -42,6 +43,22 @@ describe('doctor --json (#3416)', () => {
       detail: `${process.version} (>= 20 required)`,
     }] });
     expect(stdout).not.toContain('\x1b');
+    expect(output.createSpinner).not.toHaveBeenCalled();
+  });
+
+  it.each(['pass', 'warn'] as const)('reports the auto-approve check with its stable ID (%s)', async status => {
+    const probe = vi.spyOn(projectAutoApprove, 'checkProjectAutoApproveSettings').mockResolvedValue({
+      name: projectAutoApprove.AUTO_APPROVE_CHECK_NAME,
+      status,
+      message: 'auto-approve settings diagnostic',
+    });
+    const { result, document } = await run(['--json', '-c', 'auto-approve']);
+    expect(result).toMatchObject({ success: true, exitCode: 0 });
+    expect(document).toEqual({ schemaVersion: 1, checks: [{
+      id: 'auto-approve', name: projectAutoApprove.AUTO_APPROVE_CHECK_NAME, status,
+      detail: 'auto-approve settings diagnostic',
+    }] });
+    expect(probe).toHaveBeenCalledOnce();
     expect(output.createSpinner).not.toHaveBeenCalled();
   });
 
